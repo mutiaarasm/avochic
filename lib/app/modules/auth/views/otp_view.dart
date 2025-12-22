@@ -1,15 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../controllers/auth_controller.dart';
 
 class OtpView extends StatelessWidget {
-  const OtpView({super.key});
+  OtpView({super.key});
+
+  final authC = Get.find<AuthController>();
+
+  // Controller untuk setiap digit OTP (6 digit)
+  final List<TextEditingController> otpControllers =
+      List.generate(6, (index) => TextEditingController());
 
   @override
   Widget build(BuildContext context) {
+    // Ambil email dari argument register
+    final email = Get.arguments?['email'] ?? '';
+
     return Scaffold(
       backgroundColor: Colors.white,
-      body: Padding(
+      body: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.center,
@@ -25,7 +35,7 @@ class OtpView extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             Text(
-              "Masukkan kode verifikasi yang dikirim ke email/nomor kamu",
+              "Masukkan kode verifikasi yang dikirim ke email kamu ($email)",
               textAlign: TextAlign.center,
               style: GoogleFonts.inter(
                 fontSize: 14,
@@ -34,13 +44,14 @@ class OtpView extends StatelessWidget {
             ),
             const SizedBox(height: 32),
 
-            // Input OTP 4 digit
+            // Input OTP 6 digit
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: List.generate(4, (index) {
+              children: List.generate(6, (index) {
                 return SizedBox(
-                  width: 60,
+                  width: 50,
                   child: TextField(
+                    controller: otpControllers[index],
                     keyboardType: TextInputType.number,
                     textAlign: TextAlign.center,
                     maxLength: 1,
@@ -62,6 +73,12 @@ class OtpView extends StatelessWidget {
                         ),
                       ),
                     ),
+                    onChanged: (value) {
+                      // otomatis pindah ke field berikutnya
+                      if (value.isNotEmpty && index < 5) {
+                        FocusScope.of(context).nextFocus();
+                      }
+                    },
                   ),
                 );
               }),
@@ -69,34 +86,52 @@ class OtpView extends StatelessWidget {
             const SizedBox(height: 40),
 
             // Tombol verifikasi
-            SizedBox(
-              width: double.infinity,
-              height: 48,
-              child: ElevatedButton(
-                onPressed: () {
-                  // cek OTP → kalau benar, masuk home
-                  Get.offAllNamed('/main-nav');
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF1B5E20),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(30),
+            Obx(() => SizedBox(
+                  width: double.infinity,
+                  height: 48,
+                  child: ElevatedButton(
+                    onPressed: authC.isLoading.value
+                        ? null
+                        : () {
+                            final otp = otpControllers.map((c) => c.text).join();
+                            if (otp.length < 6) {
+                              Get.snackbar(
+                                'Error',
+                                'Kode OTP belum lengkap',
+                                snackPosition: SnackPosition.BOTTOM,
+                              );
+                              return;
+                            }
+                            authC.verifyOtp(email, otp);
+                          },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF1B5E20),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(30),
+                      ),
+                    ),
+                    child: authC.isLoading.value
+                        ? const CircularProgressIndicator(color: Colors.white)
+                        : Text(
+                            "Verifikasi",
+                            style: GoogleFonts.inter(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white,
+                            ),
+                          ),
                   ),
-                ),
-                child: Text(
-                  "Verifikasi",
-                  style: GoogleFonts.inter(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                    color: Colors.white,
-                  ),
-                ),
-              ),
-            ),
+                )),
             const SizedBox(height: 20),
+
+            // Tombol kirim ulang
             TextButton(
-              onPressed: () {
-                // resend kode OTP
+              onPressed: () async {
+                if (email.isNotEmpty) {
+                  await authC.register('Temp', email, '123456', '123456');
+                } else {
+                  Get.snackbar('Error', 'Email tidak ditemukan.');
+                }
               },
               child: Text(
                 "Kirim ulang kode",

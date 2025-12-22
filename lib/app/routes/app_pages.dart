@@ -1,3 +1,7 @@
+import 'package:app_avocado/app/modules/kebun/views/detail_kebun_view.dart';
+import 'package:app_avocado/app/modules/kebun/views/tambah_kebun_view.dart';
+import 'package:app_avocado/app/modules/penyiraman/views/tambah_jadwal_penyiraman.dart';
+import 'package:app_avocado/app/modules/tanam/views/tanam_form_view.dart';
 import 'package:get/get.dart';
 
 import '../modules/auth/bindings/auth_binding.dart';
@@ -43,7 +47,7 @@ class AppPages {
     ),
     GetPage(
       name: _Paths.LOGIN,
-      page: () => const LoginView(),
+      page: () =>  LoginView(),
       binding: AuthBinding(),
     ),
     GetPage(
@@ -58,7 +62,7 @@ class AppPages {
     ),
     GetPage(
       name: '/register',
-      page: () => const RegisterView(),
+      page: () => RegisterView(),
       binding: AuthBinding(),
     ),
     // GetPage(
@@ -68,7 +72,7 @@ class AppPages {
     // ),
     GetPage(
       name: '/otp',
-      page: () => const OtpView(),
+      page: () => OtpView(),
       binding: AuthBinding(),
     ),
     GetPage(
@@ -83,7 +87,7 @@ class AppPages {
     ),
     GetPage(
       name: _Paths.PENYIRAMAN,
-      page: () => const PenyiramanView(),
+      page: () =>  PenyiramanView(),
       binding: PenyiramanBinding(),
     ),
     GetPage(
@@ -108,7 +112,7 @@ class AppPages {
     ),
     GetPage(
       name: _Paths.KEBUN,
-      page: () => const KebunView(),
+      page: () =>  KebunView(),
       binding: KebunBinding(),
     ),
     GetPage(
@@ -116,5 +120,25 @@ class AppPages {
       page: () => const ProfileView(),
       binding: ProfileBinding(),
     ),
+    GetPage(
+      name: '/tambah-kebun',
+      page: () => TambahKebunView()
+      ),
+    GetPage(
+      name: '/detail-kebun', 
+      page: () => const DetailKebunView()
+      ),
+
+    GetPage(
+      name: '/tanam-form',
+      page: () => TanamFormView(),
+      binding: TanamBinding(),
+      ),
+      GetPage(
+      name: '/tambah-penyiraman',
+      page: () => TambahJadwalPenyiramanView(),
+      binding: PenyiramanBinding(), 
+    )
+
   ];
 }

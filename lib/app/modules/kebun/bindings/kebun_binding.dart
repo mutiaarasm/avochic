@@ -4,6 +4,7 @@ import '../controllers/kebun_controller.dart';
 class KebunBinding extends Bindings {
   @override
   void dependencies() {
-    Get.lazyPut<KebunController>(() => KebunController());
+    // Ini cukup sekali
+    Get.put(KebunController(), permanent: true);
   }
 }

@@ -1,27 +1,26 @@
+import 'package:app_avocado/app/modules/auth/controllers/auth_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class LoginView extends StatelessWidget {
-  const LoginView({super.key});
+  LoginView({super.key});
+
+  final AuthController authC = Get.put(AuthController());
+  final TextEditingController emailController = TextEditingController();
+  final TextEditingController passwordController = TextEditingController();
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFFF8E1), // latar belakang utama (kuning lembut)
+      backgroundColor: const Color(0xFFFFF8E1),
       body: Stack(
         children: [
-          // Gambar latar belakang
           SizedBox(
             height: 280,
             width: double.infinity,
-            child: Image.asset(
-              "assets/plant.jpg",
-              fit: BoxFit.cover,
-            ),
+            child: Image.asset("assets/plant.jpg", fit: BoxFit.cover),
           ),
-
-          // Bagian bawah (Draggable Sheet)
           DraggableScrollableSheet(
             initialChildSize: 0.65,
             minChildSize: 0.65,
@@ -30,7 +29,7 @@ class LoginView extends StatelessWidget {
               return Container(
                 padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
                 decoration: BoxDecoration(
-                  color: Colors.white, 
+                  color: Colors.white,
                   borderRadius: const BorderRadius.only(
                     topLeft: Radius.circular(32),
                     topRight: Radius.circular(32),
@@ -48,7 +47,6 @@ class LoginView extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      // Handle kecil
                       Container(
                         width: 40,
                         height: 5,
@@ -58,8 +56,6 @@ class LoginView extends StatelessWidget {
                           borderRadius: BorderRadius.circular(10),
                         ),
                       ),
-
-                      // Judul
                       Text(
                         "Avochic",
                         style: GoogleFonts.inter(
@@ -70,7 +66,6 @@ class LoginView extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 8),
-
                       Text(
                         "Generasi baru dalam pertanian",
                         textAlign: TextAlign.center,
@@ -82,28 +77,24 @@ class LoginView extends StatelessWidget {
                       ),
                       const SizedBox(height: 28),
 
-                      // Input Email
                       _buildInputField(
-                        hint: "Alamat Email",
-                        icon: Icons.email_outlined,
+                        "Alamat Email",
+                        Icons.email_outlined,
+                        emailController,
                       ),
                       const SizedBox(height: 16),
-
-                      // Input Password
                       _buildInputField(
-                        hint: "Kata Sandi",
-                        icon: Icons.lock_outline,
+                        "Kata Sandi",
+                        Icons.lock_outline,
+                        passwordController,
                         obscure: true,
                       ),
                       const SizedBox(height: 20),
 
-                      // Lupa Password
                       Align(
                         alignment: Alignment.centerRight,
                         child: GestureDetector(
-                          onTap: () {
-                            // navigasi ke halaman lupa password
-                          },
+                          onTap: () {},
                           child: Text(
                             "Lupa Kata Sandi?",
                             style: GoogleFonts.inter(
@@ -116,91 +107,39 @@ class LoginView extends StatelessWidget {
                       ),
                       const SizedBox(height: 20),
 
-                      // Tombol Login
-                      Container(
-                        width: double.infinity,
-                        height: 48,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(30),
-                          boxShadow: [
-                            BoxShadow(
-                              color: const Color(0xFF1B5E20).withOpacity(0.18),
-                              blurRadius: 12,
-                              offset: const Offset(0, 6),
-                            ),
-                          ],
-                        ),
-                        child: ElevatedButton(
-                          onPressed: () {
-                            Get.offAllNamed('/dashboard');
-                          },
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF1B5E20),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(30),
-                            ),
-                          ),
-                          child: Text(
-                            "Masuk",
-                            style: GoogleFonts.inter(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w700,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ),
-                      ),
-
-                      const SizedBox(height: 22),
-
-                      // Divider "ATAU"
-                      Row(
-                        children: [
-                          Expanded(child: Divider(color: Colors.grey[400])),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 12),
-                            child: Text(
-                              "ATAU",
-                              style: GoogleFonts.inter(
-                                color: Colors.grey[600],
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
+                      Obx(() => SizedBox(
+                            width: double.infinity,
+                            height: 48,
+                            child: ElevatedButton(
+                              onPressed: authC.isLoading.value
+                                  ? null
+                                  : () => authC.login(
+                                        emailController.text.trim(),
+                                        passwordController.text.trim(),
+                                      ),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: const Color(0xFF1B5E20),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(30),
+                                ),
                               ),
+                              child: authC.isLoading.value
+                                  ? const CircularProgressIndicator(
+                                      color: Colors.white,
+                                    )
+                                  : Text(
+                                      "Masuk",
+                                      style: GoogleFonts.inter(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w700,
+                                        color: Colors.white,
+                                      ),
+                                    ),
                             ),
-                          ),
-                          Expanded(child: Divider(color: Colors.grey[400])),
-                        ],
-                      ),
+                          )),
 
-                      const SizedBox(height: 18),
-
-                      // Tombol Sosial
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          _buildSocialButton(
-                            icon: Icons.g_mobiledata,
-                            label: 'Google',
-                            onTap: () {},
-                          ),
-                          const SizedBox(width: 16),
-                          _buildSocialButton(
-                            icon: Icons.facebook,
-                            label: 'Facebook',
-                            onTap: () {},
-                          ),
-                          const SizedBox(width: 16),
-                          _buildSocialButton(
-                            icon: Icons.apple,
-                            label: 'Apple',
-                            onTap: () {},
-                          ),
-                        ],
-                      ),
-
-                      const SizedBox(height: 22),
-
-                      // Register Link
+                      /// 🔽 TAMBAHAN DI SINI (TANPA UBAH UI LAIN)
+                      const SizedBox(height: 24),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
@@ -208,7 +147,7 @@ class LoginView extends StatelessWidget {
                             "Belum punya akun? ",
                             style: GoogleFonts.inter(
                               fontSize: 14,
-                              color: Colors.grey[800],
+                              color: Colors.grey[700],
                             ),
                           ),
                           GestureDetector(
@@ -216,29 +155,16 @@ class LoginView extends StatelessWidget {
                               Get.toNamed('/register');
                             },
                             child: Text(
-                              "Daftar Sekarang",
+                              "Daftar",
                               style: GoogleFonts.inter(
                                 fontSize: 14,
-                                color: const Color(0xFF1B5E20),
                                 fontWeight: FontWeight.w700,
-                                decoration: TextDecoration.underline,
+                                color: const Color(0xFF1B5E20),
                               ),
                             ),
                           ),
                         ],
                       ),
-
-                      const SizedBox(height: 28),
-
-                      // Footer
-                      Text(
-                        "© 2024 AvoChic",
-                        style: GoogleFonts.inter(
-                          fontSize: 12,
-                          color: Colors.grey[500],
-                        ),
-                      ),
-                      const SizedBox(height: 8),
                     ],
                   ),
                 ),
@@ -250,10 +176,10 @@ class LoginView extends StatelessWidget {
     );
   }
 
-  // Input Field
-  Widget _buildInputField({
-    required String hint,
-    required IconData icon,
+  Widget _buildInputField(
+    String hint,
+    IconData icon,
+    TextEditingController controller, {
     bool obscure = false,
   }) {
     return Container(
@@ -266,51 +192,16 @@ class LoginView extends StatelessWidget {
         ),
       ),
       child: TextField(
+        controller: controller,
         obscureText: obscure,
         decoration: InputDecoration(
           hintText: hint,
           hintStyle: GoogleFonts.inter(color: Colors.grey[600]),
           border: InputBorder.none,
           prefixIcon: Icon(icon, color: Colors.grey[600]),
-          contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+          contentPadding:
+              const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
         ),
-      ),
-    );
-  }
-
-  // Tombol Login Sosial
-  Widget _buildSocialButton({
-    required IconData icon,
-    required String label,
-    required VoidCallback onTap,
-  }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Column(
-        children: [
-          Container(
-            width: 54,
-            height: 54,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              shape: BoxShape.circle,
-              border: Border.all(color: Colors.grey[300]!, width: 1.2),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.05),
-                  blurRadius: 6,
-                  offset: const Offset(0, 3),
-                ),
-              ],
-            ),
-            child: Icon(icon, color: Colors.grey[700], size: 26),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            label,
-            style: GoogleFonts.inter(fontSize: 11, color: Colors.grey[700]),
-          ),
-        ],
       ),
     );
   }

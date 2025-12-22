@@ -1,9 +1,17 @@
+import 'package:app_avocado/app/modules/auth/controllers/auth_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class RegisterView extends StatelessWidget {
-  const RegisterView({super.key});
+  RegisterView({super.key});
+  final authC = Get.put(AuthController()); // controller GetX
+
+  // controller untuk textfield
+  final nameC = TextEditingController();
+  final emailC = TextEditingController();
+  final passC = TextEditingController();
+  final confirmC = TextEditingController();
 
   @override
   Widget build(BuildContext context) {
@@ -86,6 +94,7 @@ class RegisterView extends StatelessWidget {
                       _buildInputField(
                         hint: "Nama Lengkap",
                         icon: Icons.person_outline,
+                        controller: nameC,
                       ),
                       const SizedBox(height: 16),
 
@@ -93,6 +102,7 @@ class RegisterView extends StatelessWidget {
                       _buildInputField(
                         hint: "Alamat Email",
                         icon: Icons.email_outlined,
+                        controller: emailC,
                       ),
                       const SizedBox(height: 16),
 
@@ -101,6 +111,7 @@ class RegisterView extends StatelessWidget {
                         hint: "Kata Sandi",
                         icon: Icons.lock_outline,
                         obscure: true,
+                        controller: passC,
                       ),
                       const SizedBox(height: 16),
 
@@ -109,11 +120,13 @@ class RegisterView extends StatelessWidget {
                         hint: "Konfirmasi Kata Sandi",
                         icon: Icons.lock_reset_outlined,
                         obscure: true,
+                        controller: confirmC,
                       ),
                       const SizedBox(height: 24),
 
+
                       // Tombol daftar
-                      Container(
+                      Obx(() => Container(
                         width: double.infinity,
                         height: 48,
                         decoration: BoxDecoration(
@@ -127,26 +140,34 @@ class RegisterView extends StatelessWidget {
                           ],
                         ),
                         child: ElevatedButton(
-                          onPressed: () {
-                            // logika daftar
-                            Get.offAllNamed('/otp');
-                          },
+                          onPressed: authC.isLoading.value
+                              ? null
+                              : () {
+                                  if (passC.text != confirmC.text) {
+                                    Get.snackbar('Error', 'Konfirmasi password tidak sama');
+                                  } else {
+                                    authC.register(nameC.text, emailC.text, passC.text,confirmC.text);
+                                  }
+                                },
                           style: ElevatedButton.styleFrom(
                             backgroundColor: const Color(0xFF1B5E20),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(30),
                             ),
                           ),
-                          child: Text(
-                            "Daftar",
-                            style: GoogleFonts.inter(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w700,
-                              color: Colors.white,
-                            ),
-                          ),
+                          child: authC.isLoading.value
+                              ? const CircularProgressIndicator(color: Colors.white)
+                              : Text(
+                                  "Daftar",
+                                  style: GoogleFonts.inter(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w700,
+                                    color: Colors.white,
+                                  ),
+                                ),
                         ),
-                      ),
+                      )),
+
                       const SizedBox(height: 22),
 
                       // Sudah punya akun
@@ -193,6 +214,7 @@ class RegisterView extends StatelessWidget {
     required String hint,
     required IconData icon,
     bool obscure = false,
+    TextEditingController? controller,
   }) {
     return Container(
       decoration: BoxDecoration(
@@ -204,6 +226,7 @@ class RegisterView extends StatelessWidget {
         ),
       ),
       child: TextField(
+        controller: controller,
         obscureText: obscure,
         decoration: InputDecoration(
           hintText: hint,
